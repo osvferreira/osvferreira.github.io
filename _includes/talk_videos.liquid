@@ -1,0 +1,137 @@
+{%- comment -%}
+  "Recorded talks": cards for every talk in _data/talks.yml that has a `video` (YouTube id).
+  Each card shows a thumbnail; clicking it loads the YouTube player in place (youtube-nocookie.com),
+  so no YouTube code or cookies are loaded until the visitor chooses to watch.
+  Without JavaScript the thumbnail is a plain link to the video on YouTube.
+  Usage: {% include talk_videos.liquid lang="en" %}  or  lang="pt"
+{%- endcomment -%}
+<style>
+  .talk-videos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: 1rem 0 2rem;
+  }
+  @media (max-width: 991.98px) {
+    .talk-videos {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 575.98px) {
+    .talk-videos {
+      grid-template-columns: 1fr;
+    }
+  }
+  .talk-video-frame {
+    position: relative;
+    display: block;
+    aspect-ratio: 16 / 9;
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--global-divider-color);
+    background: #000000;
+    margin-bottom: 0.6rem;
+  }
+  .talk-video-frame img,
+  .talk-video-frame iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    object-fit: cover;
+  }
+  .talk-video-play {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 64px;
+    height: 44px;
+    border-radius: 12px;
+    background: rgba(0, 0, 0, 0.7);
+    color: #ffffff;
+    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.15s;
+  }
+  .talk-video-frame:hover .talk-video-play,
+  .talk-video-frame:focus .talk-video-play {
+    background: #ff0000;
+  }
+  .talk-video-title {
+    font-weight: 500;
+    line-height: 1.3;
+  }
+  .talk-video-meta {
+    font-size: 0.85rem;
+    color: var(--global-text-color-light);
+    margin-top: 0.2rem;
+  }
+</style>
+<div class="talk-videos">
+  {%- for t in site.data.talks -%}
+    {%- unless t.video -%}{%- continue -%}{%- endunless -%}
+    {%- assign start = t.video_start | default: 0 | plus: 0 -%}
+    {%- capture watch_url -%}https://www.youtube.com/watch?v={{ t.video }}{% if start > 0 %}&t={{ start }}s{% endif %}{%- endcapture -%}
+    {%- capture embed_url -%}https://www.youtube-nocookie.com/embed/{{ t.video }}?autoplay=1&rel=0{% if start > 0 %}&start={{ start }}{% endif %}{%- endcapture -%}
+    {%- if t.video_thumb -%}
+      {%- assign thumb = t.video_thumb | relative_url -%}
+    {%- else -%}
+      {%- capture thumb -%}https://i.ytimg.com/vi/{{ t.video }}/maxresdefault.jpg{%- endcapture -%}
+    {%- endif -%}
+    {%- if include.lang == 'pt' -%}
+      {%- assign play_label = 'Assistir no YouTube' -%}
+    {%- else -%}
+      {%- assign play_label = 'Watch on YouTube' -%}
+    {%- endif %}
+    <div class="talk-video">
+      <a
+        class="talk-video-frame"
+        href="{{ watch_url }}"
+        target="_blank"
+        rel="noopener noreferrer"
+        data-embed="{{ embed_url }}"
+        aria-label="{{ play_label }}: {{ t.title | escape }}"
+      >
+        <img src="{{ thumb }}" alt="" loading="lazy">
+        <span class="talk-video-play"><i class="fa-solid fa-play"></i></span>
+      </a>
+      <div class="talk-video-title">{{ t.title }}</div>
+      <div class="talk-video-meta">
+        {{ t.event }}, {{ t.year }}
+        {%- if start > 0 -%}
+          {%- assign h = start | divided_by: 3600 -%}
+          {%- assign m = start | modulo: 3600 | divided_by: 60 | prepend: '0' | slice: -2, 2 -%}
+          {%- assign s = start | modulo: 60 | prepend: '0' | slice: -2, 2 -%}
+          {%- if include.lang == 'pt' %}
+            · sessão completa, minha palestra começa em {{ h }}:{{ m }}:{{ s }}
+          {%- else %}
+            · full session; my talk starts at {{ h }}:{{ m }}:{{ s }}
+          {%- endif -%}
+        {%- endif %}
+      </div>
+    </div>
+  {%- endfor %}
+</div>
+<script>
+  // Swap the thumbnail for the YouTube player on click (normal link if JS is off or the click is modified).
+  document.querySelectorAll('.talk-video-frame[data-embed]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0) return;
+      e.preventDefault();
+      var f = document.createElement('iframe');
+      f.src = a.getAttribute('data-embed');
+      f.title = a.getAttribute('aria-label');
+      f.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+      f.allowFullscreen = true;
+      f.referrerPolicy = 'strict-origin-when-cross-origin';
+      var box = document.createElement('div');
+      box.className = 'talk-video-frame';
+      box.appendChild(f);
+      a.replaceWith(box);
+    });
+  });
+</script>

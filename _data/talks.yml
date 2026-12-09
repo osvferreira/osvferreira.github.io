@@ -6,7 +6,25 @@
 #   location  e.g. "Erice, Italy"            <- TODO: fill in where missing
 #   type      talk | poster | seminar         <- TODO: fill in where missing
 #   slides    URL to slides (optional)
+#   video     YouTube video id (optional), e.g. oENL8mBmLn8 for https://www.youtube.com/watch?v=oENL8mBmLn8
+#   video_start  seconds into the video where the talk begins (optional; for recordings of whole sessions)
+#   video_thumb  custom thumbnail (optional; default is the YouTube thumbnail)
 #   award     English award text (optional);  award_pt: Portuguese version
+# Talks with a video are also embedded in the "Recorded talks" section (_includes/talk_videos.liquid).
+
+- year: 2026
+  title: Are hybrid hydrodynamic models missing soft-pion physics?
+  event: Research Group Meetings in Nuclear and Particle Physics, ICTP-SAIFR
+  location: São Paulo, Brazil
+  type: talk
+  video: yCvBv1ycV-4
+
+- year: 2026
+  title: Probing high-isospin QCD and lepton flavor asymmetries with primordial gravitational waves
+  event: Research Group Meetings in Nuclear and Particle Physics, ICTP-SAIFR
+  location: São Paulo, Brazil
+  type: talk
+  video: oENL8mBmLn8
 
 - year: 2025
   title: Pion condensation and chiral symmetry breaking in the early Universe
@@ -24,9 +42,12 @@
 
 - year: 2025
   title: Pion condensation and chiral symmetry breaking in the early Universe
-  event: 9th Conference on Chirality, Vorticity and Magnetic Fields in Quantum Matter
-  location:
-  type:
+  event: 9th Conference on Chirality, Vorticity and Magnetic Fields in Quantum Matter, ICTP-SAIFR
+  location: São Paulo, Brazil
+  type: talk
+  video: 4cNkSqRG1uM # recording of the whole session; this talk is the 4th one
+  video_start: 5910
+  video_thumb: /assets/img/talks/chirality2025.jpg # the YouTube thumbnail shows another speaker
 
 - year: 2024
   title: Electric field effects on hot and dense media
