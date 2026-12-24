@@ -28,3 +28,5 @@ At the Federal University of Rio de Janeiro (UFRJ) I taught as a substitute prof
 - **2019:** Panel debate on the physics of the film _Interstellar_
 - **2018:** Organizer of the _Semana da Física 2018_ (Physics Week), Institute of Physics, Federal University of Uberlândia
 - **2017:** Co-organizer of _CinePrincipia: Estrelas Além do Tempo_, a film session on science
+
+{% include talk_videos.liquid lang="en" videos=site.data.outreach_videos %}

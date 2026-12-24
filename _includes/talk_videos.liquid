@@ -4,6 +4,7 @@
   so no YouTube code or cookies are loaded until the visitor chooses to watch.
   Without JavaScript the thumbnail is a plain link to the video on YouTube.
   Usage: {% include talk_videos.liquid lang="en" %}  or  lang="pt"
+  Optional: videos=site.data.outreach_videos to show another list with the same fields.
 {%- endcomment -%}
 <style>
   .talk-videos {
@@ -71,8 +72,9 @@
     margin-top: 0.2rem;
   }
 </style>
+{%- assign videos = include.videos | default: site.data.talks %}
 <div class="talk-videos">
-  {%- for t in site.data.talks -%}
+  {%- for t in videos -%}
     {%- unless t.video -%}{%- continue -%}{%- endunless -%}
     {%- assign start = t.video_start | default: 0 | plus: 0 -%}
     {%- capture watch_url -%}https://www.youtube.com/watch?v={{ t.video }}{% if start > 0 %}&t={{ start }}s{% endif %}{%- endcapture -%}
@@ -84,8 +86,10 @@
     {%- endif -%}
     {%- if include.lang == 'pt' -%}
       {%- assign play_label = 'Assistir no YouTube' -%}
+      {%- assign event = t.event_pt | default: t.event -%}
     {%- else -%}
       {%- assign play_label = 'Watch on YouTube' -%}
+      {%- assign event = t.event -%}
     {%- endif %}
     <div class="talk-video">
       <a
@@ -101,7 +105,7 @@
       </a>
       <div class="talk-video-title">{{ t.title }}</div>
       <div class="talk-video-meta">
-        {{ t.event }}, {{ t.year }}
+        {{ event }}, {{ t.year }}
         {%- if start > 0 -%}
           {%- assign h = start | divided_by: 3600 -%}
           {%- assign m = start | modulo: 3600 | divided_by: 60 | prepend: '0' | slice: -2, 2 -%}

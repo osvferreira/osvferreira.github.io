@@ -1,0 +1,11 @@
+# Interviews and other science-communication videos, newest first.
+# Embedded in the "Outreach" section of _pages/teaching.md and _pages/pt/ensino.md by _includes/talk_videos.liquid.
+# Same fields as in _data/talks.yml (year, title, event, video, video_start, video_thumb), plus
+#   event_pt  Portuguese version of event (optional)
+
+- year: 2026
+  title: Ondas gravitacionais podem revelar pistas sobre os primeiros instantes do Universo
+  event: Interview (in Portuguese), together with E. S. Fraga, for the Brazilian Physical Society (SBF)
+  event_pt: Entrevista à Sociedade Brasileira de Física (SBF), ao lado de E. S. Fraga
+  video: OJZsfHe1nLM
+  video_thumb: /assets/video_publications/S07_QCDImprintsGWS_poster.jpg # the YouTube thumbnail shows only the interviewer

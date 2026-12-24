@@ -1,0 +1,53 @@
+name: Update publications from INSPIRE
+
+on:
+  schedule:
+    - cron: "17 6 * * *" # every day at 06:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write # to start the CV and deploy workflows below
+
+concurrency:
+  group: update-publications
+
+jobs:
+  update-publications:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Update papers.bib and cv.yml
+        run: python bin/update_publications.py | tee -a "$GITHUB_STEP_SUMMARY"
+        shell: bash # enables pipefail, so a failing script fails the job
+
+      - name: Commit and push if changed
+        id: commit
+        run: |
+          git config --local user.email "actions@github.com"
+          git config --local user.name "GitHub Actions"
+          git add _bibliography/papers.bib _data/cv.yml
+          if ! git diff --staged --quiet; then
+            git commit -m "Update publications from INSPIRE"
+            git push
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so start them explicitly.
+      - name: Render the CV and deploy the site
+        if: steps.commit.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh workflow run render-cv.yml --ref "$GITHUB_REF_NAME"
+          sleep 20
+          run_id=$(gh run list --workflow render-cv.yml --event workflow_dispatch --limit 1 --json databaseId --jq '.[0].databaseId')
+          gh run watch "$run_id" || true # deploy even if the PDF could not be rendered
+          gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"

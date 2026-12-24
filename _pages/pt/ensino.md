@@ -27,3 +27,5 @@ Na Universidade Federal do Rio de Janeiro (UFRJ), lecionei como professor substi
 - **2019:** Mesa-redonda sobre a física do filme _Interestelar_
 - **2018:** Organizador da _Semana da Física 2018_ (INFIS-UFU)
 - **2017:** Co-organizador do _CinePrincipia: Estrelas Além do Tempo_
+
+{% include talk_videos.liquid lang="pt" videos=site.data.outreach_videos %}
